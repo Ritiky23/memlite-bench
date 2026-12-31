@@ -6,7 +6,7 @@ Reproducible synthetic benchmarks for **[MemLite](https://github.com/Ritiky23/me
 
 ## Latest Recorded Scorecard
 
-Measured on **`Ritiky23/memlite` commit [`e901656`](https://github.com/Ritiky23/memlite/commit/e901656)** with `python 3.13.2`, `fastembed 0.8.0` (`bge-small`), `networkx 3.6.1`, `numpy 2.3.2` (default `reranker_enabled=False`):
+Measured on **`Ritiky23/memlite` commit [`a103c71`](https://github.com/Ritiky23/memlite/commit/a103c71)** with `python 3.13.2`, `fastembed 0.8.0` (`bge-small`), `networkx 3.6.1`, `numpy 2.3.2` (default `reranker_enabled=False`):
 
 | Suite | File | Result |
 | --- | --- | --- |
@@ -14,7 +14,29 @@ Measured on **`Ritiky23/memlite` commit [`e901656`](https://github.com/Ritiky23/
 | **Lifecycle (7 adversarial cases)** | `memlite_lifecycle_test.py` | **7/7** passed |
 | **Adversarial Stress (8 scenarios)** | `memlite_adversarial_stress_test.py` | **66/66** passed (`22/22` retrieval, `36/36` lifecycle, `8/8` operational) |
 | **Unknown-Domain Eval (mixed formats)** | `memlite_unknown_eval.py` | **4/5** retrieval, **5/5** `update_existing` (**9/10** overall) |
-| **Blind Multi-Record (42 records, 4 domains)** | `memlite_blind_multirecord_test.py` | **9/20** both in top 2, **16/20** `#1` hit, **42/42** active |
+| **Blind Multi-Record (42 records, 4 domains)** | `memlite_blind_multirecord_test.py` | **18/20** both in top 2, **42/42** active |
+
+## Neutral Ablation Baselines (`ablation_baselines.py`)
+
+Apples-to-apples comparison on the exact same records and questions (`python ablation_baselines.py`):
+
+### Blind Multi-Record (42 records, 20 questions, `k=2`)
+
+| Method | `#1` Hit | Both in Top 2 | Total Time |
+| --- | --- | --- | --- |
+| **BM25-only** | `9/20` | **`1/20`** (5%) | `0.09s` |
+| **Vector-only (`bge-small`)** | `8/20` | **`1/20`** (5%) | `0.23s` |
+| **Hybrid (BM25 + Vector, no graph)** | `15/20` | **`4/20`** (20%) | `7.52s` |
+| **MemLite (Full: Hybrid + Typed Graph + Status + Companion)** | **`18/20`** | **`18/20`** (90%) | `7.97s` |
+
+### Reliability (20 records, 5 questions, `k=2`)
+
+| Method | `#1` Hit | Both in Top 2 | Total Time |
+| --- | --- | --- | --- |
+| **BM25-only** | `5/5` | `5/5` | `0.02s` |
+| **Vector-only (`bge-small`)** | `5/5` | `3/5` | `0.05s` |
+| **Hybrid (no graph)** | `5/5` | `5/5` | `0.88s` |
+| **MemLite (Full)** | `5/5` | `5/5` | `1.07s` |
 
 ## Known Open Failure Modes
 
